@@ -1,3 +1,7 @@
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -25,7 +29,24 @@ public class Practice {
    * @return the number of vertices with odd values reachable from the starting vertex
    */
   public static int oddVertices(Vertex<Integer> starting) {
-    return 0;
+    if(starting == null) return 0; 
+
+    return oddVerticesHelper(starting, new HashSet<>());
+  }
+
+  private static int oddVerticesHelper(Vertex<Integer> starting, Set<Vertex<Integer>> visited){
+    if(starting == null) return 0;
+    if(visited.contains(starting)) return 0;
+
+    visited.add(starting);
+    int count = 0;
+
+    if(starting.data % 2 != 0)count++;
+
+    for (Vertex<Integer> neighbor : starting.neighbors) {
+      count += oddVerticesHelper(neighbor, visited);
+    }
+    return count;
   }
 
   /**
@@ -47,7 +68,26 @@ public class Practice {
    * @return a sorted list of all reachable vertex values by 
    */
   public static List<Integer> sortedReachable(Vertex<Integer> starting) {
-    return null;
+    List<Integer> sorted = sortedReachableHelper(starting, new HashSet<>(), new ArrayList<>());
+
+    Collections.sort(sorted);
+
+    return sorted;
+  }
+
+  private static List<Integer> sortedReachableHelper(Vertex<Integer> starting, Set<Vertex<Integer>> visited, List<Integer> unsorted){
+    if(starting == null) return unsorted;
+
+    if(visited.contains(starting)) return unsorted;
+
+    visited.add(starting);
+    unsorted.add(starting.data);
+
+    for(Vertex<Integer> neighbor : starting.neighbors){
+      sortedReachableHelper(neighbor, visited, unsorted);
+    }
+
+    return unsorted;
   }
 
   /**
@@ -61,7 +101,28 @@ public class Practice {
    * @return a sorted list of all reachable vertex values
    */
   public static List<Integer> sortedReachable(Map<Integer, Set<Integer>> graph, int starting) {
-    return null;
+    if(!graph.containsKey(starting)) return new ArrayList<>();
+
+    List<Integer> sorted = sortedReachableHelper(graph, starting, new HashSet<>(), new ArrayList<>());
+
+    Collections.sort(sorted);
+
+    return sorted;
+  }
+
+  private static List<Integer> sortedReachableHelper(Map<Integer, Set<Integer>> graph, int starting, Set<Integer> visited, List<Integer> unsorted){
+    if(graph.isEmpty())return unsorted;
+    if(visited.contains(starting)) return unsorted;
+    visited.add(starting);
+    unsorted.add(starting);
+
+    
+        for(Integer neighbor : graph.get(starting) ){
+            sortedReachableHelper(graph, neighbor, visited, unsorted);
+        }
+    
+
+    return unsorted;
   }
 
   /**
@@ -79,7 +140,27 @@ public class Practice {
    * @return true if there is a two-way connection between v1 and v2, false otherwise
    */
   public static <T> boolean twoWay(Vertex<T> v1, Vertex<T> v2) {
-    return false;
+    if(v1 == null && v2 == null) return false;
+    if(v1 == v2) return true;
+
+    Set<Vertex<T>> v1Set = twoWayHelper(v1, new HashSet<>());
+    Set<Vertex<T>> v2Set = twoWayHelper(v2, new HashSet<>());
+
+
+    return v1Set.contains(v2) && v2Set.contains(v1);
+  }
+
+  private static <T> Set<Vertex<T>> twoWayHelper(Vertex<T> v1, Set<Vertex<T>> visited){
+    if(v1 == null)return visited;
+    if(visited.contains(v1) ) return visited;
+
+    visited.add(v1);
+
+    for(Vertex<T> neighbor : v1.neighbors){
+      twoWayHelper(neighbor, visited);
+    }
+
+    return visited;
   }
 
   /**
@@ -95,7 +176,27 @@ public class Practice {
    * @return whether there exists a valid positive path from starting to ending
    */
   public static boolean positivePathExists(Map<Integer, Set<Integer>> graph, int starting, int ending) {
-    return false;
+    if(starting < 0 || ending < 0) return false;
+    if(!graph.containsKey(starting) || !graph.containsKey(ending)) return false;
+
+    Set<Integer> set = positivePathExistsHelper(graph, starting, new HashSet<>());
+
+    if(!set.contains(ending)) return false;
+
+    return true;
+  }
+
+  private static Set<Integer> positivePathExistsHelper(Map<Integer, Set<Integer>> graph, int starting, Set<Integer> visited){
+    if(visited.contains(starting)) return visited;
+    if(starting < 0) return visited;
+
+    visited.add(starting);
+
+    for(Integer neighbor : graph.get(starting)){
+      positivePathExistsHelper(graph, neighbor, visited);
+    }
+
+    return visited;
   }
 
   /**
@@ -108,7 +209,28 @@ public class Practice {
    * @return true if a person in the extended network works at the specified company, false otherwise
    */
   public static boolean hasExtendedConnectionAtCompany(Professional person, String companyName) {
+    if(person == null) return false;
+
+    Map<Professional, String> map = hasExtenProfessionalsHelper(person, new HashMap<>());
+
+    if(map.containsValue(companyName)) return true;
+
+
+
     return false;
+  }
+
+  private static Map<Professional, String> hasExtenProfessionalsHelper(Professional person, Map<Professional, String> visited){
+    if(person == null) return visited;
+    if(visited.containsKey(person)) return visited;
+
+    visited.put(person, person.getCompany());
+
+    for(Professional neighbor : person.getConnections()){
+      hasExtenProfessionalsHelper(neighbor, visited);
+    }
+
+    return visited;
   }
 
   /**
@@ -138,7 +260,7 @@ public class Practice {
    * board: 
    * {
    *  {' ', ' ', 'X'},
-   *  {'X', ' ', ' '},
+   *  {'X', ' ', '' },
    *  {' ', ' ', ' '}
    * }
    * 
@@ -179,6 +301,34 @@ public class Practice {
    * @return an unsorted list of next moves
    */
   public static List<int[]> nextMoves(char[][] board, int[] current, int[][] directions) {
-    return null;
+
+    
+
+
+
+    return validMoves(board, current, directions, new ArrayList<int[]>());
   }
+
+  private static List<int[]> validMoves(char[][] board, int[] current, int[][] directions, List<int[]> moves){
+
+   for(int[] direction : directions){
+    int currentRow = current[0] + direction[0];
+    int currentCol = current[1] + direction[1];
+
+    if(currentRow >= 0 && currentRow < board.length && currentCol >= 0 && currentCol < board[0].length){
+      if(board[currentRow][currentCol] != 'X'){
+        moves.add(new int[]{currentRow,currentCol});
+      }
+    }
+   }
+
+
+
+
+    
+
+    return moves;
+  }
+
+  
 }
