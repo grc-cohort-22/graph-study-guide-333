@@ -1,6 +1,12 @@
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.HashSet;
+import java.util.LinkedList;
 import java.util.List;
 import java.util.Map;
+import java.util.Queue;
 import java.util.Set;
+import java.util.Stack;
 
 public class Practice {
 
@@ -24,9 +30,63 @@ public class Practice {
    * @param starting the starting vertex (may be null)
    * @return the number of vertices with odd values reachable from the starting vertex
    */
+  //DFS
   public static int oddVertices(Vertex<Integer> starting) {
-    return 0;
+    if (starting == null) return 0;
+
+    Stack<Vertex<Integer>> stack = new Stack<>();
+    Set<Vertex<Integer>> visited = new HashSet<>();
+
+    int count = 0;
+
+    visited.add(starting);
+    stack.push(starting);
+
+    while (!stack.isEmpty()) {
+      Vertex<Integer> current = stack.pop();
+
+      if (current.data % 2 != 0) {
+        count++;
+      }
+
+      for (Vertex<Integer> neighbor : current.neighbors) {
+        if (!visited.contains(neighbor)) {
+          visited.add(neighbor);
+          stack.push(neighbor);
+        }
+      }
+    }
+    return count;
   }
+
+  //BFS
+  // public static int oddVertices(Vertex<Integer> starting) {
+  //   if (starting == null) return 0;
+
+  //   Set<Vertex<Integer>> visited = new HashSet<>();
+  //   Queue <Vertex<Integer>> queue = new LinkedList<>();
+
+  //   visited.add(starting);
+  //   queue.add(starting);
+
+  //   int count = 0;
+
+  //   while (!queue.isEmpty()) {
+  //     Vertex<Integer> current = queue.poll();
+
+  //     if (current.data % 2 != 0) {
+  //       count++;
+  //     }
+
+  //     for (Vertex<Integer> neighbor : current.neighbors) {
+  //       if (!visited.contains(neighbor)){
+  //         visited.add(neighbor);
+  //         queue.add(neighbor);
+  //       }
+  //     }
+  //   }
+  //   return count;
+  // }
 
   /**
    * Returns a *sorted* list of all values reachable from the starting vertex (including the starting vertex itself).
@@ -46,9 +106,62 @@ public class Practice {
    * @param starting the starting vertex (may be null)
    * @return a sorted list of all reachable vertex values by 
    */
+  //DFS
   public static List<Integer> sortedReachable(Vertex<Integer> starting) {
-    return null;
+    if (starting == null) return new ArrayList<>();
+
+    Stack<Vertex<Integer>> stack = new Stack<>();
+    Set<Vertex<Integer>> visited = new HashSet<>();
+
+    List<Integer> list = new ArrayList<>();
+    
+    visited.add(starting);
+    stack.push(starting);
+
+    while (!stack.isEmpty()) {
+      Vertex<Integer> current = stack.pop();
+
+      list.add(current.data);
+
+      for(Vertex<Integer> neighbor : current.neighbors) {
+        if (!visited.contains(neighbor)) {
+          visited.add(neighbor);
+          stack.push(neighbor);
+        }
+      }
+    }
+    Collections.sort(list);
+    return list;
   }
+
+  //BFS
+  // public static List<Integer> sortedReachable(Vertex<Integer> starting) {
+  //   if (starting == null) return new ArrayList<>();
+
+  //   Queue <Vertex<Integer>> queue = new LinkedList<>();
+  //   Set<Vertex<Integer>> visited = new HashSet<>();
+  //   List<Integer> list = new ArrayList<>();
+
+  //   visited.add(starting);
+  //   queue.add(starting);
+
+  //   while (!queue.isEmpty()) {
+  //     Vertex<Integer> current = queue.poll();
+
+  //     list.add(current.data);
+
+  //     for (Vertex<Integer> neighbor : current.neighbors) {
+  //       if (!visited.contains(neighbor)) {
+  //         visited.add(neighbor);
+  //         queue.add(neighbor);
+  //       }
+  //     }
+  //   }
+
+  //   Collections.sort(list);
+
+  //   return list;
+  // }
 
   /**
    * Returns a sorted list of all values reachable from the given starting vertex in the provided graph.
@@ -60,8 +173,33 @@ public class Practice {
    * @param starting the starting vertex value
    * @return a sorted list of all reachable vertex values
    */
+  //BFS
   public static List<Integer> sortedReachable(Map<Integer, Set<Integer>> graph, int starting) {
-    return null;
+    if (!graph.containsKey(starting)) return new ArrayList<>();
+
+    Queue<Integer> queue = new LinkedList<>();
+
+    Set<Integer> visited = new HashSet<>();
+
+    queue.add(starting);
+    visited.add(starting);
+
+    while (!queue.isEmpty()) {
+      int current = queue.poll();
+      Set<Integer> neighbors = graph.get(current);
+
+      for (int neighbor : neighbors) {
+        if (!visited.contains(neighbor)) {
+          queue.add(neighbor);
+          visited.add(neighbor);
+        }
+      }
+    }
+
+    List<Integer> result = new ArrayList<>(visited);
+    Collections.sort(result);
+
+    return result;
   }
 
   /**
@@ -78,7 +216,33 @@ public class Practice {
    * @param v2 the target vertex
    * @return true if there is a two-way connection between v1 and v2, false otherwise
    */
+  //BFS
   public static <T> boolean twoWay(Vertex<T> v1, Vertex<T> v2) {
+    if (v1 == null || v2 == null) return false;
+
+    
+    return bfs(v1, v2) && bfs(v2, v1);
+  }
+
+  public static <T> boolean bfs(Vertex<T> start, Vertex<T> target) {
+    Queue<Vertex<T>> queue = new LinkedList<>();
+    Set<Vertex<T>> visited = new HashSet<>();
+
+    visited.add(start);
+    queue.add(start);
+
+    while(!queue.isEmpty()) {
+      Vertex<T> current = queue.poll();
+
+      if (current.equals(target)) return true;
+
+      for (Vertex<T> neighbor : current.neighbors) {
+        if (!visited.contains(neighbor)) {
+          visited.add(neighbor);
+          queue.add(neighbor);
+        }
+      }
+    }
     return false;
   }
 
@@ -94,7 +258,34 @@ public class Practice {
    * @param ending the ending vertex value
    * @return whether there exists a valid positive path from starting to ending
    */
+  //BFS
   public static boolean positivePathExists(Map<Integer, Set<Integer>> graph, int starting, int ending) {
+    if (starting <= 0 || ending <= 0 || 
+      !graph.containsKey(starting) || 
+      !graph.containsKey(ending)) {
+        return false;
+    }
+
+    Queue<Integer> queue = new LinkedList<>();
+    Set<Integer> visited = new HashSet<>();
+
+    visited.add(starting);
+    queue.add(starting);
+
+    while (!queue.isEmpty()) {
+      int current = queue.poll();
+
+      if (current == ending) return true;
+
+
+      for (int neighbor : graph.get(current)) {
+        if (!visited.contains(neighbor) && neighbor > 0) {
+          visited.add(neighbor);
+          queue.add(neighbor);
+        }
+      }
+    }
+
     return false;
   }
 
@@ -107,7 +298,28 @@ public class Practice {
    * @param companyName the name of the company to check for employment
    * @return true if a person in the extended network works at the specified company, false otherwise
    */
+  //BFS
   public static boolean hasExtendedConnectionAtCompany(Professional person, String companyName) {
+    if (person == null) return false;
+
+    Queue<Professional> queue = new LinkedList<>();
+    Set<Professional> visited = new HashSet<>();
+
+    visited.add(person);
+    queue.add(person);
+
+    while (!queue.isEmpty()) {
+      Professional professional = queue.poll();
+
+      if (professional.getCompany().equals(companyName)) return true;
+
+      for (Professional neighbor : professional.getConnections()) {
+        if (!visited.contains(neighbor)) {
+          visited.add(neighbor);
+          queue.add(neighbor);
+        }
+      }
+    }
     return false;
   }
 
@@ -179,6 +391,24 @@ public class Practice {
    * @return an unsorted list of next moves
    */
   public static List<int[]> nextMoves(char[][] board, int[] current, int[][] directions) {
-    return null;
+  
+      List<int[]> result = new ArrayList<>();
+
+      int row = current[0];
+      int col = current[1];
+
+      for (int[] dir : directions) {
+        int newRow = row + dir[0];
+        int newCol = col + dir[1];
+        
+        if (newRow >= 0 && newRow < board.length && 
+          newCol >= 0 && newCol < board[0].length && 
+          board[newRow][newCol] != 'X') {
+
+            result.add(new int[]{newRow, newCol});
+        }
+      }
+      
+    return result;
   }
 }
