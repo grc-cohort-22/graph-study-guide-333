@@ -1,5 +1,10 @@
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.LinkedList;
 import java.util.List;
 import java.util.Map;
+import java.util.PriorityQueue;
+import java.util.Queue;
 import java.util.Set;
 
 public class Practice {
@@ -25,7 +30,33 @@ public class Practice {
    * @return the number of vertices with odd values reachable from the starting vertex
    */
   public static int oddVertices(Vertex<Integer> starting) {
-    return 0;
+    if(starting == null){
+      return 0;
+    }
+
+    Set<Vertex<Integer>> visited = new HashSet<>();
+    return oddVertices(starting, visited);
+  }
+
+  private static int oddVertices(Vertex<Integer> starting, Set<Vertex<Integer>> visited){
+    if(visited.contains(starting)){
+      return 0;
+    }
+
+    int count = 0;
+
+    visited.add(starting);
+
+    if(starting.data % 2 != 0){
+      count++;
+    }
+
+    for(Vertex<Integer> neighbor : starting.neighbors){
+      count += oddVertices(neighbor, visited);
+    }
+
+    return count;
+
   }
 
   /**
@@ -46,9 +77,38 @@ public class Practice {
    * @param starting the starting vertex (may be null)
    * @return a sorted list of all reachable vertex values by 
    */
-  public static List<Integer> sortedReachable(Vertex<Integer> starting) {
-    return null;
-  }
+public static List<Integer> sortedReachable(Vertex<Integer> starting) {
+        List<Integer> sortedList = new ArrayList<>();
+        
+        if (starting == null) {
+            return sortedList;
+        }
+
+        PriorityQueue<Integer> pq = new PriorityQueue<>();
+        Set<Vertex<Integer>> visited = new HashSet<>();
+        Queue<Vertex<Integer>> traversalQueue = new LinkedList<>();
+
+        traversalQueue.add(starting);
+        visited.add(starting);
+
+        while (!traversalQueue.isEmpty()) {
+            Vertex<Integer> current = traversalQueue.poll();
+            pq.add(current.data); 
+
+            for (Vertex<Integer> neighbor : current.neighbors) {
+                if (neighbor != null && !visited.contains(neighbor)) {
+                    visited.add(neighbor);
+                    traversalQueue.add(neighbor);
+                }
+            }
+        }
+
+        while (!pq.isEmpty()) {
+            sortedList.add(pq.poll());
+        }
+
+        return sortedList;
+    }
 
   /**
    * Returns a sorted list of all values reachable from the given starting vertex in the provided graph.
@@ -61,7 +121,37 @@ public class Practice {
    * @return a sorted list of all reachable vertex values
    */
   public static List<Integer> sortedReachable(Map<Integer, Set<Integer>> graph, int starting) {
-    return null;
+      List<Integer> sortedList = new ArrayList<>();
+        if(!graph.containsKey(starting)){
+            return sortedList;
+        }
+
+        PriorityQueue<Integer> pq = new PriorityQueue<>();
+        Set<Integer> visited = new HashSet<>();
+        Queue<Integer> traversalQueue = new LinkedList<>();
+
+        traversalQueue.add(starting);
+
+        while(!traversalQueue.isEmpty()){
+          int current = traversalQueue.poll();
+          if(visited.contains(current)){
+            continue;
+          }
+
+          visited.add(current);
+          pq.add(current);
+          for(int neighbor : graph.get(current)){
+            traversalQueue.add(neighbor);
+          }
+        }
+
+        while(!pq.isEmpty()){
+          sortedList.add(pq.poll());
+        }
+
+        return sortedList;
+
+
   }
 
   /**
@@ -79,8 +169,41 @@ public class Practice {
    * @return true if there is a two-way connection between v1 and v2, false otherwise
    */
   public static <T> boolean twoWay(Vertex<T> v1, Vertex<T> v2) {
+    if(v1 == null || v2 == null){
+      return false;
+    }
+    if(v1 == v2){
+      return true;
+    }
+
+    return twoWayBFS(v1, v2) && twoWayBFS(v2, v1);
+
+
+    }
+
+    private static <T> boolean twoWayBFS(Vertex<T> start, Vertex<T> target) {
+    Queue<Vertex<T>> queue = new LinkedList<>();
+    Set<Vertex<T>> visited = new HashSet<>();
+
+    queue.add(start);
+    visited.add(start);
+
+    while (!queue.isEmpty()) {
+        Vertex<T> current = queue.poll();
+
+        if (current.equals(target)) {
+            return true;
+        }
+
+        for (Vertex<T> neighbor : current.neighbors) {
+            if (!visited.contains(neighbor)) {
+                visited.add(neighbor);
+                queue.add(neighbor);
+            }
+        }
+    }
     return false;
-  }
+}
 
   /**
    * Returns whether there exists a path from the starting to ending vertex that includes only positive values.
@@ -95,7 +218,43 @@ public class Practice {
    * @return whether there exists a valid positive path from starting to ending
    */
   public static boolean positivePathExists(Map<Integer, Set<Integer>> graph, int starting, int ending) {
+    if(starting < 0 || ending < 0 || !graph.containsKey(starting) || !graph.containsKey(ending)){
+      return false;
+    }
+
+    if(starting == ending){
+      return true;
+    }
+
+    Queue<Integer> queue = new LinkedList<>();
+    Set<Integer> visited = new HashSet<>();
+
+    queue.add(starting);
+
+    while(!queue.isEmpty()){
+      int current = queue.poll();
+      if(visited.contains(current)){
+        continue;
+      }
+
+      visited.add(current);
+
+      if(current < 0){
+        continue;
+      }
+
+      if(current == ending){
+        return true;
+      }
+
+      for(int neighbor : graph.get(current)){
+        queue.add(neighbor);
+      }
+
+    }
+
     return false;
+
   }
 
   /**
@@ -108,6 +267,36 @@ public class Practice {
    * @return true if a person in the extended network works at the specified company, false otherwise
    */
   public static boolean hasExtendedConnectionAtCompany(Professional person, String companyName) {
+    if(person == null){
+      return false;
+    }
+    if (person.getCompany().equals(companyName)){
+      return true;
+    }
+
+    Queue<Professional> toVisit = new LinkedList<>();
+
+    Set<Professional> visited = new HashSet<>();
+
+    toVisit.add(person);
+
+    while(!toVisit.isEmpty()){
+      Professional current = toVisit.poll();
+      if(visited.contains(current)){
+        continue;
+      }
+
+      visited.add(current);
+
+      if(current.getCompany().equals(companyName)){
+        return true;
+      }
+
+      for (Professional connection : current.getConnections()) {
+          toVisit.add(connection);
+      }
+    }
+
     return false;
   }
 
@@ -179,6 +368,20 @@ public class Practice {
    * @return an unsorted list of next moves
    */
   public static List<int[]> nextMoves(char[][] board, int[] current, int[][] directions) {
-    return null;
+    
+    List<int[]> validMoves = new ArrayList<>();
+    int width = board.length;
+    int height = board[0].length;
+
+    for(int[] direction : directions){
+      int row = current[0] + direction[0];
+      int col = current[1] + direction[1];
+
+      if(row >= 0 && col >= 0 && row < width && col < height && board[row][col] != 'X'){
+        validMoves.add(new int[]{row, col});
+      }
+    }
+
+    return validMoves;
   }
 }
