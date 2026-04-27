@@ -68,7 +68,28 @@ public class Practice {
    * @return a sorted list of all reachable vertex values by 
    */
   public static List<Integer> sortedReachable(Vertex<Integer> starting) {
-    return null;
+    if (starting == null) return new ArrayList<>();
+
+    List<Integer> res = new ArrayList<>();
+
+    Set<Vertex<Integer>> visited = new HashSet<>();
+
+    dfs(starting, visited, res);
+
+    Collections.sort(res);
+
+    return res;
+  }
+
+  private static void dfs(Vertex<Integer> curr, Set<Vertex<Integer>> visited, List<Integer> res) {
+    if (visited.contains(curr)) return;
+
+    visited.add(curr);
+    res.add(curr.data);
+
+    for (Vertex<Integer> next : curr.neighbors) {
+      dfs(next, visited, res);
+    }
   }
 
   /**
