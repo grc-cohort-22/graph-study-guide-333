@@ -1,6 +1,9 @@
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.Collections;
 
 public class Practice {
 
@@ -25,7 +28,25 @@ public class Practice {
    * @return the number of vertices with odd values reachable from the starting vertex
    */
   public static int oddVertices(Vertex<Integer> starting) {
-    return 0;
+    if (starting == null) return 0;
+
+    Set<Vertex<Integer>> visited = new HashSet<>();
+
+    return oddVertices(starting, visited);
+  }
+
+  private static int oddVertices(Vertex<Integer> curr, Set<Vertex<Integer>> visited) {
+    if (visited.contains(curr)) return 0;
+
+    visited.add(curr);
+
+    int count = curr.data % 2 != 0 ? 1 : 0;
+
+    for (Vertex<Integer> neighbor : curr.neighbors) {
+      count += oddVertices(neighbor, visited);
+    }
+
+    return count;
   }
 
   /**
