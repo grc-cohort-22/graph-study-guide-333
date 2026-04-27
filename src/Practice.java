@@ -310,6 +310,28 @@ public class Practice {
    * @return an unsorted list of next moves
    */
   public static List<int[]> nextMoves(char[][] board, int[] current, int[][] directions) {
-    return null;
+    List<int[]> res = new ArrayList<>();
+
+    int row = current[0];
+    int col = current[1];
+
+    for (int[] direction : directions) {
+      int dr = direction[0];
+      int dc = direction[1];
+
+      int newRow = row + dr;
+      int newCol = col + dc;
+
+      if (newRow < 0 || newRow >= board.length || newCol < 0 || newCol >= board[0].length) {
+        continue;
+      }
+
+      if (board[newRow][newCol] == 'X') {
+        continue;
+      }
+
+      res.add(new int[]{newRow, newCol});
+    }
+    return res;
   }
 }
