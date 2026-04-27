@@ -222,6 +222,23 @@ public class Practice {
    * @return true if a person in the extended network works at the specified company, false otherwise
    */
   public static boolean hasExtendedConnectionAtCompany(Professional person, String companyName) {
+    if (person == null) return false;
+
+    Set<Professional> visited = new HashSet<>();
+
+    return dfs(person, companyName, visited);
+  }
+
+  private static boolean dfs(Professional person, String companyName, Set<Professional> visited) {
+    if (person.getCompany().equals(companyName)) return true;
+
+    if (visited.contains(person)) return false;
+
+    visited.add(person);
+
+    for (Professional coworker : person.getConnections()) {
+      if (dfs(coworker, companyName, visited)) return true;
+    }
     return false;
   }
 
