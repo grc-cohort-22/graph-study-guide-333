@@ -1,6 +1,9 @@
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.Collections;
 
 public class Practice {
 
@@ -25,7 +28,25 @@ public class Practice {
    * @return the number of vertices with odd values reachable from the starting vertex
    */
   public static int oddVertices(Vertex<Integer> starting) {
-    return 0;
+    if (starting == null) return 0;
+
+    Set<Vertex<Integer>> visited = new HashSet<>();
+
+    return oddVertices(starting, visited);
+  }
+
+  private static int oddVertices(Vertex<Integer> curr, Set<Vertex<Integer>> visited) {
+    if (visited.contains(curr)) return 0;
+
+    visited.add(curr);
+
+    int count = curr.data % 2 != 0 ? 1 : 0;
+
+    for (Vertex<Integer> neighbor : curr.neighbors) {
+      count += oddVertices(neighbor, visited);
+    }
+
+    return count;
   }
 
   /**
@@ -47,7 +68,28 @@ public class Practice {
    * @return a sorted list of all reachable vertex values by 
    */
   public static List<Integer> sortedReachable(Vertex<Integer> starting) {
-    return null;
+    if (starting == null) return new ArrayList<>();
+
+    List<Integer> res = new ArrayList<>();
+
+    Set<Vertex<Integer>> visited = new HashSet<>();
+
+    dfs(starting, visited, res);
+
+    Collections.sort(res);
+
+    return res;
+  }
+
+  private static void dfs(Vertex<Integer> curr, Set<Vertex<Integer>> visited, List<Integer> res) {
+    if (visited.contains(curr)) return;
+
+    visited.add(curr);
+    res.add(curr.data);
+
+    for (Vertex<Integer> next : curr.neighbors) {
+      dfs(next, visited, res);
+    }
   }
 
   /**
@@ -61,7 +103,31 @@ public class Practice {
    * @return a sorted list of all reachable vertex values
    */
   public static List<Integer> sortedReachable(Map<Integer, Set<Integer>> graph, int starting) {
-    return null;
+    if (!graph.containsKey(starting)) return new ArrayList<>();
+
+    List<Integer> res = new ArrayList<>();
+
+    Set<Integer> visited = new HashSet<>();
+
+    dfsHelper(starting, graph, visited, res);
+
+    Collections.sort(res);
+
+    return res;
+  }
+
+  private static void dfsHelper(int curr, Map<Integer, Set<Integer>> graph, Set<Integer> visited, List<Integer> res) {
+    if (visited.contains(curr)) return;
+
+    visited.add(curr);
+    res.add(curr);
+
+    Set<Integer> neighbors = graph.get(curr);
+    if (neighbors == null) return;
+
+    for (int next : neighbors) {
+      dfsHelper(next, graph, visited, res);
+    }
   }
 
   /**
@@ -79,6 +145,29 @@ public class Practice {
    * @return true if there is a two-way connection between v1 and v2, false otherwise
    */
   public static <T> boolean twoWay(Vertex<T> v1, Vertex<T> v2) {
+    if (v1 == null || v2 == null) return false;
+
+    if (v1 == v2) return true;
+
+    Set<Vertex<T>> visitedA = new HashSet<>();
+    boolean v1ToV2 = dfs(v1, v2, visitedA);
+
+    Set<Vertex<T>> visitedB = new HashSet<>();
+    boolean v2ToV1 = dfs(v2, v1, visitedB);
+
+    return v1ToV2 && v2ToV1;
+  }
+
+  private static <T> boolean dfs(Vertex<T> current, Vertex<T> target, Set<Vertex<T>> visited) {
+    if (current == target) return true;
+
+    visited.add(current);
+
+    for (Vertex<T> neighbor : current.neighbors) {
+      if (!visited.contains(neighbor)) {
+        if (dfs(neighbor, target, visited)) return true;
+      }
+    }
     return false;
   }
 
@@ -95,6 +184,31 @@ public class Practice {
    * @return whether there exists a valid positive path from starting to ending
    */
   public static boolean positivePathExists(Map<Integer, Set<Integer>> graph, int starting, int ending) {
+    if (!graph.containsKey(starting) || !graph.containsKey(ending)) return false;
+
+    if (starting <= 0 || ending <= 0) return false;
+
+    if (starting == ending) return true;
+
+    Set<Integer> visited = new HashSet<>();
+
+    return dfs(graph, starting, ending, visited);
+  }
+
+  private static boolean dfs(Map<Integer, Set<Integer>> graph, int current, int ending, Set<Integer> visited) {
+    if (current == ending) return true;
+
+    if (visited.contains(current)) return false;
+
+    visited.add(current);
+
+    for (int neighbor : graph.get(current)) {
+      if (neighbor <= 0) continue;
+
+      if (visited.contains(neighbor)) continue;
+
+      if (dfs(graph, neighbor, ending, visited)) return true;
+    }
     return false;
   }
 
@@ -108,6 +222,23 @@ public class Practice {
    * @return true if a person in the extended network works at the specified company, false otherwise
    */
   public static boolean hasExtendedConnectionAtCompany(Professional person, String companyName) {
+    if (person == null) return false;
+
+    Set<Professional> visited = new HashSet<>();
+
+    return dfs(person, companyName, visited);
+  }
+
+  private static boolean dfs(Professional person, String companyName, Set<Professional> visited) {
+    if (person.getCompany().equals(companyName)) return true;
+
+    if (visited.contains(person)) return false;
+
+    visited.add(person);
+
+    for (Professional coworker : person.getConnections()) {
+      if (dfs(coworker, companyName, visited)) return true;
+    }
     return false;
   }
 
@@ -179,6 +310,28 @@ public class Practice {
    * @return an unsorted list of next moves
    */
   public static List<int[]> nextMoves(char[][] board, int[] current, int[][] directions) {
-    return null;
+    List<int[]> res = new ArrayList<>();
+
+    int row = current[0];
+    int col = current[1];
+
+    for (int[] direction : directions) {
+      int dr = direction[0];
+      int dc = direction[1];
+
+      int newRow = row + dr;
+      int newCol = col + dc;
+
+      if (newRow < 0 || newRow >= board.length || newCol < 0 || newCol >= board[0].length) {
+        continue;
+      }
+
+      if (board[newRow][newCol] == 'X') {
+        continue;
+      }
+
+      res.add(new int[]{newRow, newCol});
+    }
+    return res;
   }
 }
