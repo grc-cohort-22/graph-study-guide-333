@@ -145,6 +145,29 @@ public class Practice {
    * @return true if there is a two-way connection between v1 and v2, false otherwise
    */
   public static <T> boolean twoWay(Vertex<T> v1, Vertex<T> v2) {
+    if (v1 == null || v2 == null) return false;
+
+    if (v1 == v2) return true;
+
+    Set<Vertex<T>> visitedA = new HashSet<>();
+    boolean v1ToV2 = dfs(v1, v2, visitedA);
+
+    Set<Vertex<T>> visitedB = new HashSet<>();
+    boolean v2ToV1 = dfs(v2, v1, visitedB);
+
+    return v1ToV2 && v2ToV1;
+  }
+
+  private static <T> boolean dfs(Vertex<T> current, Vertex<T> target, Set<Vertex<T>> visited) {
+    if (current == target) return true;
+
+    visited.add(current);
+
+    for (Vertex<T> neighbor : current.neighbors) {
+      if (!visited.contains(neighbor)) {
+        if (dfs(neighbor, target, visited)) return true;
+      }
+    }
     return false;
   }
 
