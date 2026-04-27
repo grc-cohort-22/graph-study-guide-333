@@ -1,5 +1,9 @@
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.LinkedList;
 import java.util.List;
 import java.util.Map;
+import java.util.Queue;
 import java.util.Set;
 
 public class Practice {
@@ -25,7 +29,20 @@ public class Practice {
    * @return the number of vertices with odd values reachable from the starting vertex
    */
   public static int oddVertices(Vertex<Integer> starting) {
-    return 0;
+    if (starting == null) return 0;
+    Set<Vertex<Integer>> visited = new HashSet<>();
+    return dfs(starting, visited);
+  }
+
+  private static int dfs(Vertex<Integer> current, Set<Vertex<Integer>> visited) {
+    int count = 0;
+    if (visited.contains(current)) return count;
+    visited.add(current);
+    if (current.data%2!=0) count++;
+    for (Vertex<Integer> neighbor : current.neighbors) {
+      count+=dfs(neighbor, visited);
+    }
+    return count;
   }
 
   /**
@@ -47,7 +64,24 @@ public class Practice {
    * @return a sorted list of all reachable vertex values by 
    */
   public static List<Integer> sortedReachable(Vertex<Integer> starting) {
-    return null;
+    if (starting == null) return new ArrayList<>();
+    List<Integer> result = new ArrayList<>();
+    Set<Vertex<Integer>> visited = new HashSet<>();
+    sortedReachable(starting, visited);
+
+    for (Vertex<Integer> vertex : visited) {
+      result.add(vertex.data);
+    }
+    result.sort(null);
+    return result;
+  }
+
+  private static void sortedReachable(Vertex<Integer> current, Set<Vertex<Integer>> visited) {
+    if (current == null || visited.contains(current)) return;
+    visited.add(current);
+    for (Vertex<Integer> neighbor : current.neighbors) {
+      sortedReachable(neighbor, visited);
+    }
   }
 
   /**
@@ -61,7 +95,20 @@ public class Practice {
    * @return a sorted list of all reachable vertex values
    */
   public static List<Integer> sortedReachable(Map<Integer, Set<Integer>> graph, int starting) {
-    return null;
+    if (!graph.containsKey(starting)) return new ArrayList<>();
+    List<Integer> result = new ArrayList<>();
+    Queue<Integer> queue = new LinkedList<>();
+    queue.add(starting);
+    while (!queue.isEmpty()) {
+      int current = queue.poll();
+      if (result.contains(current)) continue;
+      if(!graph.containsKey(current)) continue;
+      for(int neighbor : graph.get(current)) {
+        queue.add(neighbor);
+      }
+    }
+    result.sort(null);
+    return result;
   }
 
   /**
@@ -79,7 +126,47 @@ public class Practice {
    * @return true if there is a two-way connection between v1 and v2, false otherwise
    */
   public static <T> boolean twoWay(Vertex<T> v1, Vertex<T> v2) {
-    return false;
+    if (v1 == null || v2 == null) return false;
+    if (v1 == v2) return true;
+    Queue<Vertex<T>> v1queue = new LinkedList<>();
+    Set<Vertex<T>> v1visited = new HashSet<>();
+    v1queue.add(v1);
+    boolean v1IsConnected = false;
+
+    Queue<Vertex<T>> v2queue = new LinkedList<>();
+    Set<Vertex<T>> v2visited = new HashSet<>();
+    v2queue.add(v2);
+    boolean v2IsConnected = false;
+
+    while(!v1queue.isEmpty()) {
+      Vertex<T> current = v1queue.poll();
+      if (v1visited.contains(current)) continue;
+      v1visited.add(current);
+      for (Vertex<T> neighbor : current.neighbors) {
+        if (neighbor == v2) {
+          v1IsConnected = true;
+          break;
+        }
+        if (!v1visited.contains(neighbor)) {
+          v1queue.add(neighbor);
+        }
+      }
+    }
+    while(!v2queue.isEmpty()) {
+      Vertex<T> current = v2queue.poll();
+      if (v2visited.contains(current)) continue;
+      v2visited.add(current);
+      for (Vertex<T> neighbor : current.neighbors) {
+        if (neighbor == v1) {
+          v2IsConnected = true;
+          break;
+        }
+        if (!v2visited.contains(neighbor)) {
+          v2queue.add(neighbor);
+        }
+      }
+    }
+    return (v1IsConnected && v2IsConnected);
   }
 
   /**
@@ -95,6 +182,21 @@ public class Practice {
    * @return whether there exists a valid positive path from starting to ending
    */
   public static boolean positivePathExists(Map<Integer, Set<Integer>> graph, int starting, int ending) {
+    if (starting <= 0 || !graph.containsKey(starting)) return false;
+    Queue<Integer> queue = new LinkedList<>();
+    Set<Integer> visited = new HashSet<>();
+    queue.add(starting);
+
+    while (!queue.isEmpty()) {
+      int current = queue.poll();
+      if (current == ending) return true;
+      if (visited.contains(current)) continue;
+      visited.add(current);
+      if (!graph.containsKey(current)) continue;
+      for (int neighbor : graph.get(current)) {
+        if (neighbor>0) queue.add(neighbor);
+      }
+    }
     return false;
   }
 
@@ -108,6 +210,21 @@ public class Practice {
    * @return true if a person in the extended network works at the specified company, false otherwise
    */
   public static boolean hasExtendedConnectionAtCompany(Professional person, String companyName) {
+    if (person == null) return false;
+    Queue<Professional> queue = new LinkedList<>();
+    Set<Professional> visited = new HashSet<>();
+    queue.add(person);
+
+    while (!queue.isEmpty()) {
+      Professional current = queue.poll();
+      if (companyName.equals(current.getCompany())) return true;
+      for (Professional contact : current.getConnections()) {
+        if (!visited.contains(contact)) queue.add(contact);
+      }
+
+      visited.add(current);
+    }
+
     return false;
   }
 
@@ -179,6 +296,15 @@ public class Practice {
    * @return an unsorted list of next moves
    */
   public static List<int[]> nextMoves(char[][] board, int[] current, int[][] directions) {
-    return null;
+    List<int[]> moves = new ArrayList<>();
+    for (int[] direction : directions) {
+      int newRow = current[0] + direction[0];
+      int newCol = current[1] + direction[1];
+      if (newRow < 0 || newRow >= board.length || newCol < 0 || newCol >= board[0].length) continue;
+      if (board[newRow][newCol] != 'X') {
+        moves.add(new int[]{newRow, newCol});
+      }
+    }
+    return moves;
   }
 }
