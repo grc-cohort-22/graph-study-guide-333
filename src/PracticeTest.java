@@ -242,6 +242,7 @@ public class PracticeTest {
     assertEquals(Arrays.asList(1, 5), result);
   }
 
+
   // --- Tests for sortedReachable(Map<Integer, Set<Integer>> graph, int starting) ---
 
   @Test
@@ -308,6 +309,7 @@ public class PracticeTest {
     graph.put(4, new HashSet<>());
     assertEquals(Arrays.asList(1, 2), Practice.sortedReachable(graph, 1));
   }
+
 
   // --- Tests for twoWay(Vertex<T> v1, Vertex<T> v2) ---
 
@@ -383,6 +385,7 @@ public class PracticeTest {
     v2.neighbors.add(v3);
     assertFalse(Practice.twoWay(v1, v3));
   }
+
 
   // --- Tests for positivePathExists(Map<Integer, Set<Integer>> graph, int starting, int ending) ---
 
@@ -602,6 +605,7 @@ public class PracticeTest {
     graph.put(90, new HashSet<>());
     assertFalse(Practice.positivePathExists(graph, 10, 90));
   }
+
 
   // --- Tests for hasExtendedConnectionAtCompany(Professional person, String companyName) ---
 
