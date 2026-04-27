@@ -103,7 +103,31 @@ public class Practice {
    * @return a sorted list of all reachable vertex values
    */
   public static List<Integer> sortedReachable(Map<Integer, Set<Integer>> graph, int starting) {
-    return null;
+    if (!graph.containsKey(starting)) return new ArrayList<>();
+
+    List<Integer> res = new ArrayList<>();
+
+    Set<Integer> visited = new HashSet<>();
+
+    dfsHelper(starting, graph, visited, res);
+
+    Collections.sort(res);
+
+    return res;
+  }
+
+  private static void dfsHelper(int curr, Map<Integer, Set<Integer>> graph, Set<Integer> visited, List<Integer> res) {
+    if (visited.contains(curr)) return;
+
+    visited.add(curr);
+    res.add(curr);
+
+    Set<Integer> neighbors = graph.get(curr);
+    if (neighbors == null) return;
+
+    for (int next : neighbors) {
+      dfsHelper(next, graph, visited, res);
+    }
   }
 
   /**
