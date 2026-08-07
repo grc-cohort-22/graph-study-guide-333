@@ -1,3 +1,6 @@
+import java.util.Collections;
+import java.util.HashSet;
+import java.util.LinkedList;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -25,7 +28,23 @@ public class Practice {
    * @return the number of vertices with odd values reachable from the starting vertex
    */
   public static int oddVertices(Vertex<Integer> starting) {
-    return 0;
+    if(starting == null) return 0;
+    Set<Vertex<Integer>> visited = new HashSet<>();
+    int count = oddVertices(starting, visited);
+    return count;
+  }
+
+  private static int oddVertices(Vertex<Integer> starting, Set<Vertex<Integer>> visited) {
+    if(visited.contains(starting)) return 0;
+    int count = 0;
+    visited.add(starting);
+    if(starting.data % 2 != 0) {
+      count++;
+    }
+    for(Vertex<Integer> neighbor : starting.neighbors) {
+      count += oddVertices(neighbor, visited);
+    }
+    return count;
   }
 
   /**
@@ -47,7 +66,29 @@ public class Practice {
    * @return a sorted list of all reachable vertex values by 
    */
   public static List<Integer> sortedReachable(Vertex<Integer> starting) {
-    return null;
+    List<Integer> sortedList = new LinkedList<>();
+    if(starting == null) return sortedList;
+    Set<Vertex<Integer>> visited = new HashSet<>();
+
+    sortedList = findAllReachable(starting, visited);
+
+    Collections.sort(sortedList);
+
+    return sortedList;
+  }
+
+  private static List<Integer> findAllReachable(Vertex<Integer> starting, Set<Vertex<Integer>> visited) {
+    if(visited.contains(starting)) return new LinkedList<>();
+
+    visited.add(starting);
+    List<Integer> reachableVertexData = new LinkedList<>();
+
+    reachableVertexData.add(starting.data);
+    for(Vertex<Integer> neighbor : starting.neighbors) {
+      reachableVertexData.addAll(findAllReachable(neighbor, visited));
+    }
+
+    return reachableVertexData;
   }
 
   /**
@@ -61,7 +102,28 @@ public class Practice {
    * @return a sorted list of all reachable vertex values
    */
   public static List<Integer> sortedReachable(Map<Integer, Set<Integer>> graph, int starting) {
-    return null;
+    List<Integer> sortedList = new LinkedList<>();
+    if(!graph.containsKey(starting)) return sortedList;
+
+    sortedList = graphReachable(graph, starting, new HashSet<>());
+    Collections.sort(sortedList);
+
+    return sortedList;
+  }
+
+  private static List<Integer> graphReachable(Map<Integer, Set<Integer>> graph, int starting, Set<Integer> visited) {
+    if(visited.contains(starting)) return new LinkedList<>();
+
+    visited.add(starting);
+
+    List<Integer> reachable = new LinkedList<>();
+    reachable.add(starting);
+
+    for(Integer neighbor : graph.get(starting)) {
+      reachable.addAll(graphReachable(graph, neighbor, visited));
+    }
+
+    return reachable;
   }
 
   /**
@@ -79,6 +141,23 @@ public class Practice {
    * @return true if there is a two-way connection between v1 and v2, false otherwise
    */
   public static <T> boolean twoWay(Vertex<T> v1, Vertex<T> v2) {
+    if(v1 == null || v2 == null) return false;
+
+    return canReach(v1, v2, new HashSet<>()) && canReach(v2, v1, new HashSet<>());
+  }
+
+  private static <T> boolean canReach(Vertex<T> current, Vertex<T> end, Set<Vertex<T>> visited) {
+    if(current == end) return true;
+    if(visited.contains(current)) return false;
+
+    visited.add(current);
+
+    for(Vertex<T> neighbor : current.neighbors) {
+      if(canReach(neighbor, end, visited)) {
+        return true;
+      }
+    }
+
     return false;
   }
 
@@ -95,6 +174,24 @@ public class Practice {
    * @return whether there exists a valid positive path from starting to ending
    */
   public static boolean positivePathExists(Map<Integer, Set<Integer>> graph, int starting, int ending) {
+    if(starting <= 0 || ending <= 0) return false;
+    if(!graph.containsKey(starting) || !graph.containsKey(ending)) return false;
+
+    return positivePathExists(graph, starting, ending, new HashSet<>());
+  }
+
+  private static boolean positivePathExists(Map<Integer, Set<Integer>> graph, int current, int ending, Set<Integer> visited) {
+    if(current == ending) return true;
+    if(visited.contains(current)) return false;
+
+    visited.add(current);
+
+    for(Integer neighbor : graph.get(current)) {
+      if(neighbor > 0 && positivePathExists(graph, neighbor, ending, visited)) {
+        return true;
+      }
+    }
+
     return false;
   }
 
@@ -108,9 +205,25 @@ public class Practice {
    * @return true if a person in the extended network works at the specified company, false otherwise
    */
   public static boolean hasExtendedConnectionAtCompany(Professional person, String companyName) {
-    return false;
+    if(person == null) return false;
+
+    return hasExtendedConnectionAtCompany(person, companyName, new HashSet<>());
   }
 
+  private static boolean hasExtendedConnectionAtCompany(Professional person, String companyName, Set<Professional> visited) {
+    if(visited.contains(person)) return false;
+    if(person.getCompany().equals(companyName)) return true;
+
+    visited.add(person);
+
+    for(Professional connection : person.getConnections()) {
+      if(hasExtendedConnectionAtCompany(connection, companyName, visited)) {
+        return true;
+      }
+    }
+
+    return false;
+  }
   /**
    * Returns a list of possible next moves starting from a given position.
    * 
@@ -179,6 +292,20 @@ public class Practice {
    * @return an unsorted list of next moves
    */
   public static List<int[]> nextMoves(char[][] board, int[] current, int[][] directions) {
-    return null;
+    List<int[]> moves = new LinkedList<>();
+
+    for(int[] d : directions) {
+      int newR = current[0] + d[0];
+      int newC = current[1] + d[1];
+
+      if(newR >= 0 && newR < board.length &&
+        newC >= 0 && newC < board[0].length &&
+        board[newR][newC] != 'X') {
+
+        moves.add(new int[] {newR, newC});
+      }
+    }
+
+    return moves;
   }
 }
