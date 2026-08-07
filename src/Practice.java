@@ -1,5 +1,11 @@
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.Collections;
+import java.util.HashSet;
+import java.util.LinkedList;
 import java.util.List;
 import java.util.Map;
+import java.util.Queue;
 import java.util.Set;
 
 public class Practice {
@@ -25,7 +31,16 @@ public class Practice {
    * @return the number of vertices with odd values reachable from the starting vertex
    */
   public static int oddVertices(Vertex<Integer> starting) {
-    return 0;
+    return oddVertices(starting, new HashSet<>());
+  }
+
+  private static int oddVertices(Vertex<Integer> vertex, Set<Vertex<Integer>> seen) {
+    if (vertex == null || seen.contains(vertex)) return 0;
+    seen.add(vertex);
+    int total = 0;
+    if (vertex.data % 2 == 1) total++;
+    for (Vertex<Integer> neighbor : vertex.neighbors) total += oddVertices(neighbor, seen);
+    return total;
   }
 
   /**
@@ -47,7 +62,17 @@ public class Practice {
    * @return a sorted list of all reachable vertex values by 
    */
   public static List<Integer> sortedReachable(Vertex<Integer> starting) {
-    return null;
+    List<Integer> list = new ArrayList<>();
+    sortedReachable(list, starting, new HashSet<>());
+    Collections.sort(list);
+    return list;
+  }
+
+  private static void sortedReachable(List<Integer> list, Vertex<Integer> current, Set<Vertex<Integer>> seen) {
+    if (current == null || seen.contains(current)) return;
+    seen.add(current);
+    list.add(current.data);
+    for (Vertex<Integer> neighbor : current.neighbors) sortedReachable(list, neighbor, seen);
   }
 
   /**
@@ -61,7 +86,17 @@ public class Practice {
    * @return a sorted list of all reachable vertex values
    */
   public static List<Integer> sortedReachable(Map<Integer, Set<Integer>> graph, int starting) {
-    return null;
+    List<Integer> list = new ArrayList<>();
+    sortedReachable(list, graph, starting, new HashSet<>());
+    Collections.sort(list);
+    return list;
+  }
+
+  private static void sortedReachable(List<Integer> list, Map<Integer, Set<Integer>> graph, int current, Set<Integer> seen) {
+    if (seen.contains(current) || !graph.containsKey(current)) return;
+    seen.add(current);
+    list.add(current);
+    for (int neighbor : graph.get(current)) sortedReachable(list, graph, neighbor, seen);
   }
 
   /**
@@ -79,6 +114,15 @@ public class Practice {
    * @return true if there is a two-way connection between v1 and v2, false otherwise
    */
   public static <T> boolean twoWay(Vertex<T> v1, Vertex<T> v2) {
+    if (v1 == null || v2 == null) return false;
+    return twoWay(v1, v2, new HashSet<>()) && twoWay(v2, v1, new HashSet<>());
+  }
+
+  private static <T> boolean twoWay(Vertex<T> current, Vertex<T> target, Set<Vertex<T>> seen) {
+    if (current == target) return true;
+    if (seen.contains(current)) return false;
+    seen.add(current);
+    for (Vertex<T> neighbor : current.neighbors) if (twoWay(neighbor, target, seen)) return true;
     return false;
   }
 
@@ -95,6 +139,15 @@ public class Practice {
    * @return whether there exists a valid positive path from starting to ending
    */
   public static boolean positivePathExists(Map<Integer, Set<Integer>> graph, int starting, int ending) {
+    if (starting < 0 || ending < 0) return false;
+    return dfs(graph, starting, ending, new HashSet<>());
+  }
+
+  private static boolean dfs(Map<Integer, Set<Integer>> graph, int current, int target, Set<Integer> seen) {
+    if (current == target) return true;
+    if (seen.contains(current)) return false;
+    seen.add(current);
+    for (int neighbor : graph.get(current)) if (neighbor >= 0 && dfs(graph, neighbor, target, seen)) return true;
     return false;
   }
 
@@ -108,6 +161,15 @@ public class Practice {
    * @return true if a person in the extended network works at the specified company, false otherwise
    */
   public static boolean hasExtendedConnectionAtCompany(Professional person, String companyName) {
+    if (person == null) return false;
+    return dfs(person, companyName, new HashSet<>());
+  }
+
+  private static boolean dfs(Professional person, String company, Set<Professional> seen) {
+    if (person.getCompany() == company) return true;
+    if (seen.contains(person)) return false;
+    seen.add(person);
+    for (Professional connection : person.getConnections()) if (dfs(connection, company, seen)) return true;
     return false;
   }
 
@@ -179,6 +241,14 @@ public class Practice {
    * @return an unsorted list of next moves
    */
   public static List<int[]> nextMoves(char[][] board, int[] current, int[][] directions) {
-    return null;
+    List<int[]> moves = new ArrayList<>();
+    for (int[] move : directions) {
+      int newR = current[0] + move[0];
+      int newC = current[1] + move[1];
+      if (newR >= 0 && newR < board.length &&
+        newC >= 0 && newC < board[0].length &&
+        board[newR][newC] != 'X') moves.add(new int[]{newR, newC});
+    }
+    return moves;
   }
 }
